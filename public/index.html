@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>For My Cutie :)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      font-family: 'Caveat', cursive;
+      margin: 0; padding: 0;
+    }
+
+    body {
+      background-color: #e8e0d0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    }
+
+    /* Floating small hearts */
+    #hearts-bg {
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 1; overflow: hidden;
+    }
+    .fh {
+      position: absolute; color: #e8a0b4;
+      font-size: 12px; opacity: 0.3;
+      animation: floatH var(--d,9s) ease-in-out infinite var(--dl,0s);
+      user-select: none;
+    }
+    @keyframes floatH {
+      0%,100% { transform: translateY(0) rotate(0deg); opacity: 0.3; }
+      50%      { transform: translateY(-22px) rotate(10deg); opacity: 0.55; }
+    }
+
+    /* Bottom-left balloons — stable, flush to corner */
+    #balloons {
+      position: fixed; left: 0px; bottom: 0px;
+      width: 120px; z-index: 5; pointer-events: none;
+    }
+
+    /* Watermark */
+    #wm {
+      position: fixed; bottom: 12px; right: 18px;
+      font-family: 'Caveat', cursive; font-size: 16px;
+      font-weight: 700; /* bold */
+      color: #8a6a7a; z-index: 9998; pointer-events: none;
+      opacity: 0.9;
+    }
+
+    /* Sections */
+    .sec {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.7s ease;
+      z-index: 10;
+    }
+    .sec.active { opacity: 1; pointer-events: all; }
+
+    @keyframes blink {
+      0%,100% { opacity: 0.45; }
+      50%      { opacity: 1; }
+    }
+
+    /* ─── STICKY NOTE ─── */
+    #sticky {
+      position: fixed; top: 22px; right: 22px;
+      background: #f5e87a; color: #4a3820;
+      font-family: 'Caveat', cursive;
+      font-size: 17px; font-weight: 600;
+      padding: 8px 16px; transform: rotate(2.5deg);
+      box-shadow: 2px 4px 10px rgba(0,0,0,0.15);
+      z-index: 50;
+    }
+
+    /* ════════════════════════════════════
+       S0 — ENVELOPE LANDING
+    ════════════════════════════════════ */
+    #s0 { cursor: pointer; }
+    #s0 .wrap {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Envelope outer animated container */
+    .env-outer {
+      position: relative;
+      /* Push down so full composition (letter above + envelope) is centered */
+      margin-top: 50px;
+      animation: envFloat 3.8s ease-in-out infinite;
+    }
+    @keyframes envFloat {
+      0%,100% { transform: translateY(0px) rotate(-4deg); }
+      50%      { transform: translateY(-8px) rotate(-4deg); }
+    }
+
+    /* Envelope body — the base rectangle */
+    .env-body {
+      position: relative;
+      width: 310px;
+      height: 210px;
+      background: #f0c9ad;
+      border-radius: 10px;
+      box-shadow: 0 12px 40px rgba(160,100,60,0.22), 0 3px 10px rgba(160,100,60,0.12);
+      overflow: visible; /* let letter peek above */
+    }
+
+    /* Inner flap — the open/folded-back triangle INSIDE the body, pointing DOWN */
+    .env-inner-flap {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 1; /* Lowest flap */
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .env-inner-flap svg {
+      width: 100%; height: 100%; display: block;
+    }
+
+    /* Left flap */
+    .env-left-flap {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 3; /* Above letter */
+      overflow: hidden;
+    }
+    .env-left-flap svg {
+      width: 100%; height: 100%; display: block;
+    }
+
+    /* Right flap */
+    .env-right-flap {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 3; /* Above letter */
+      overflow: hidden;
+    }
+    .env-right-flap svg {
+      width: 100%; height: 100%; display: block;
+    }
+
+    /* Bottom flap */
+    .env-bottom-flap {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 4; /* Above side flaps */
+      overflow: hidden;
+    }
+    .env-bottom-flap svg {
+      width: 100%; height: 100%; display: block;
+    }
+
+    /* Heart seal */
+    .env-heart {
+      position: absolute;
+      left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      filter: drop-shadow(0 3px 7px rgba(200,80,90,0.28));
+    }
+    .env-heart svg {
+      width: 50px; height: 50px;
+    }
+
+    /* Letter paper — sits tucked INSIDE the envelope */
+    .env-letter {
+      position: absolute;
+      bottom: 5px; /* Safe inside bottom so it doesn't stick out */
+      left: 50%;
+      width: 275px;       
+      height: 200px;      /* Fits fully inside 210px envelope body */
+      background: #fdf8f0;
+      border-radius: 10px 10px 5px 5px;
+      padding: 16px 20px 0;
+      box-shadow: 0 -3px 15px rgba(0,0,0,0.1);
+      z-index: 2;         
+      text-align: center;
+      font-family: 'Caveat', cursive;
+      background-image: repeating-linear-gradient(
+        transparent, transparent 30px,
+        rgba(200,180,170,0.16) 30px, rgba(200,180,170,0.16) 31px
+      );
+      /* Initial slide out on load, then infinite bob */
+      animation: slideOut 1.4s ease-out forwards, letterPeek 3.8s ease-in-out infinite 1.4s;
+    }
+    @keyframes slideOut {
+      0% { transform: translateX(-50%) translateY(0px); }
+      100% { transform: translateX(-50%) translateY(-65px); }
+    }
+    @keyframes letterPeek {
+      0%,100% { transform: translateX(-50%) translateY(-65px); }
+      50%      { transform: translateX(-50%) translateY(-77px); }
+    }
+    .env-letter .lheart {
+      font-size: 14px;
+      color: #f4a8c4;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .env-letter h3 {
+      font-size: 28px;
+      font-weight: 700;
+      color: #3d1a1a;
+      margin-bottom: 4px;
+      line-height: 1.15;
+    }
+    .env-letter p {
+      font-size: 19px;
+      font-weight: 500;
+      color: #5a3030;
+      line-height: 1.55;
+    }
+
+    /* Bunny — perfectly sized and resting on side */
+    #bunny0 {
+      position: absolute;
+      right: -58px;
+      bottom: -28px;
+      width: 105px;
+      z-index: 15;
+      /* Rotated slightly back to offset envelope's rotation */
+      animation: bunBob 2.6s ease-in-out infinite;
+    }
+    @keyframes bunBob {
+      0%,100% { transform: rotate(4deg) translateY(0px); }
+      50%      { transform: rotate(4deg) translateY(-8px); }
+    }
+    /* Reusable Tap to Continue */
+    .tap-wrap {
+      margin-top: 30px;
+      display: flex; flex-direction: column; align-items: center;
+      cursor: pointer; position: relative; z-index: 10;
+      background: none; border: none; padding: 0; outline: none;
+    }
+    .tap-text {
+      font-family: 'Nunito', sans-serif; font-size: 13px;
+      letter-spacing: 5px; text-transform: uppercase;
+      color: #a08a90; font-weight: 700;
+      animation: blink 2.2s ease-in-out infinite;
+    }
+    .tap-arrow {
+      width: 60px; height: 40px;
+      margin-left: 90px;
+      margin-top: -2px;
+      overflow: visible;
+    }
+
+    /* ════════════════════════════════════
+       S1 — HAPPY GIRLFRIEND DAY
+    ════════════════════════════════════ */
+    #s1 { cursor: pointer; }
+    #s1 .bal {
+      display: flex; flex-direction: column; align-items: center;
+    }
+    #heart-svg {
+      width: min(260px, 58vw);
+      animation: hFloat 3.2s ease-in-out infinite;
+      filter: drop-shadow(0 10px 28px rgba(220,60,120,0.38));
+    }
+    @keyframes hFloat {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-16px); }
+    }
+    .ribbon {
+      position: relative; 
+      background: #fffdf9; /* Light cream/white center */
+      border: 1px solid #fae8eb;
+      border-radius: 8px; /* Rounded corners */
+      padding: 16px 40px; text-align: center;
+      font-family: 'Caveat', cursive;
+      font-size: clamp(16px,3vw,21px); color: #4a303a;
+      line-height: 1.7; width: min(340px,80vw);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      margin-top: 10px;
+      z-index: 2; /* Keep above tails */
+    }
+    .ribbon::before,.ribbon::after {
+      content: ''; position: absolute;
+      top: 15%; /* Slight offset to let rounded corners show clearly */
+      height: 70%; 
+      width: 50px; 
+      background: #fdb6c7;
+      z-index: -1;
+    }
+    /* Swallowtail notches pointing outwards */
+    .ribbon::before { 
+      left: -35px; 
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 15px 50%); 
+    }
+    .ribbon::after  { 
+      right: -35px; 
+      clip-path: polygon(0 0, 100% 0, calc(100% - 15px) 50%, 100% 100%, 0 100%); 
+    }
+    
+
+    /* ════════════════════════════════════
+       S2 — YOU CHARGE MY HEART
+    ════════════════════════════════════ */
+    #s2 { overflow-y: auto; }
+    #s2 .inner {
+      display: flex; flex-direction: column;
+      align-items: center; padding: 30px 20px;
+      min-height: 100%;
+    }
+    #s2 .grid-note {
+      background: white;
+      background-image:
+        linear-gradient(#f0f0f0 1px, transparent 1px),
+        linear-gradient(90deg, #f0f0f0 1px, transparent 1px);
+      background-size: 20px 20px;
+      border: 1px solid #e0e0e0;
+      padding: 12px 34px;
+      font-family: 'Caveat', cursive;
+      font-size: clamp(26px,5.5vw,36px); 
+      font-weight: 700;
+      color: #4a3a3a;
+      position: relative; margin-bottom: 28px;
+      transform: rotate(-1deg);
+      box-shadow: 2px 4px 12px rgba(0,0,0,0.05);
+    }
+    #s2 .grid-note::before,#s2 .grid-note::after {
+      content: ''; position: absolute;
+      width: 44px; height: 18px;
+      background: rgba(230,210,180,0.6); 
+      border-radius: 2px;
+      box-shadow: 1px 1px 3px rgba(0,0,0,0.05);
+    }
+    #s2 .grid-note::before { top: -8px; right: -12px; transform: rotate(-35deg); }
+    #s2 .grid-note::after  { bottom: -8px; left: -12px; transform: rotate(-35deg); }
+
+    .cards {
+      display: flex; flex-direction: column;
+      gap: 18px; align-items: center; width: 100%;
+    }
+    .card-wrap {
+      position: relative;
+      width: min(440px,86vw); height: 110px;
+      border-radius: 22px; overflow: hidden;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.06));
+    }
+    .card-bat {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+    }
+    canvas.sc {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      border-radius: 22px;
+      cursor: crosshair; touch-action: none;
+    }
+    
+
+    /* ════════════════════════════════════
+       S3 — MEMORY JAR
+    ════════════════════════════════════ */
+    #s3 .grid-note2 {
+      background: white;
+      background-image:
+        linear-gradient(rgba(160,190,220,0.2) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(160,190,220,0.2) 1px, transparent 1px);
+      background-size: 18px 18px;
+      border: 1px solid #d8d0e0;
+      padding: 10px 28px; text-align: center;
+      position: relative; margin-bottom: 28px; transform: rotate(-0.3deg);
+    }
+    #s3 .grid-note2::before,#s3 .grid-note2::after {
+      content: ''; position: absolute;
+      width: 34px; height: 20px;
+      background: rgba(185,150,80,0.38); border-radius: 2px;
+    }
+    #s3 .grid-note2::before { top: -8px; left: 16px; transform: rotate(-10deg); }
+    #s3 .grid-note2::after  { top: -8px; right: 16px; transform: rotate(10deg); }
+    #s3 .grid-note2 h2 {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(22px,4.5vw,30px); color: #3a2a2a;
+    }
+    #s3 .grid-note2 p {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(13px,2.5vw,16px); color: #7a6070;
+    }
+
+    #jar-area {
+      position: relative; display: flex;
+      flex-direction: column; align-items: center; cursor: pointer;
+    }
+
+    /* Polaroid flyout */
+    #polaroid {
+      position: absolute; bottom: 100%; left: 50%;
+      transform: translateX(-50%) translateY(30px) rotate(-3deg);
+      opacity: 0;
+      transition: all 0.55s cubic-bezier(0.34,1.56,0.64,1);
+      pointer-events: none; z-index: 20; margin-bottom: 25px;
+    }
+    #polaroid.show {
+      transform: translateX(-50%) translateY(5px) rotate(-2deg);
+      opacity: 1;
+    }
+    .pol-grid {
+      position: absolute; top: -15px; left: -10px; right: -10px; bottom: 20px;
+      background: white;
+      background-image:
+        linear-gradient(#f0f0f0 1px, transparent 1px),
+        linear-gradient(90deg, #f0f0f0 1px, transparent 1px);
+      background-size: 15px 15px;
+      border: 1px solid #e0e0e0; z-index: 1;
+      transform: rotate(3deg);
+    }
+    .pol-bg {
+      position: absolute; top: -5px; left: 5px; right: -5px; bottom: -5px;
+      background: white; z-index: 2;
+      border: 1px solid #eee;
+      transform: rotate(4deg);
+      box-shadow: 2px 2px 10px rgba(0,0,0,0.05);
+    }
+    .pol-outer {
+      background: white; padding: 10px 10px 30px;
+      box-shadow: 3px 6px 22px rgba(0,0,0,0.15);
+      width: 170px; position: relative; z-index: 3;
+    }
+    .pol-outer img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; border-radius: 2px; }
+    .pol-heart { position: absolute; bottom: 10px; right: 14px; font-size: 16px; color: #ff99b3; }
+    
+    .pol-tape {
+      position: absolute;
+      width: 50px; height: 18px;
+      background: rgba(230,210,180,0.6); border-radius: 2px;
+      box-shadow: 1px 1px 3px rgba(0,0,0,0.05);
+      z-index: 4;
+    }
+    .tape-1 { top: -8px; left: -15px; transform: rotate(-45deg); }
+    .tape-2 { top: -10px; right: -15px; transform: rotate(35deg); }
+
+    /* SVG Jar */
+    #jar-svg {
+      width: min(180px, 35vw);
+      filter: drop-shadow(2px 6px 16px rgba(0,0,0,0.06));
+      transition: transform 0.15s;
+    }
+    #jar-area:hover #jar-svg { transform: scale(1.05); }
+    @keyframes jarWiggle {
+      0%  { transform: rotate(0); }
+      20% { transform: rotate(-7deg); }
+      60% { transform: rotate(7deg); }
+      100%{ transform: rotate(0); }
+    }
+    #jar-svg.wiggle { animation: jarWiggle 0.45s ease-in-out; }
+
+    #olb {
+      display: none; margin-top: 28px;
+      font-family: 'Caveat', cursive; font-size: 13px;
+      letter-spacing: 4px; text-transform: uppercase;
+      color: #9a8a90; cursor: pointer;
+      animation: blink 2.2s ease-in-out infinite;
+      background: none; border: none;
+    }
+
+    /* ════════════════════════════════════
+       S4 — LETTER
+    ════════════════════════════════════ */
+    #s4 { overflow-y: auto; }
+    #s4 .inner2 {
+      display: flex; flex-direction: column;
+      align-items: center; padding: 30px 20px;
+    }
+    #s4 .grid-note3 {
+      background: white;
+      background-image:
+        linear-gradient(rgba(160,190,220,0.2) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(160,190,220,0.2) 1px, transparent 1px);
+      background-size: 18px 18px;
+      border: 1px solid #d8d0e0;
+      padding: 10px 24px; text-align: center;
+      position: relative; margin-bottom: 18px; transform: rotate(-0.4deg);
+    }
+    #s4 .grid-note3::before,#s4 .grid-note3::after {
+      content: ''; position: absolute;
+      width: 34px; height: 20px;
+      background: rgba(185,150,80,0.38); border-radius: 2px;
+    }
+    #s4 .grid-note3::before { top: -8px; left: 16px; transform: rotate(-10deg); }
+    #s4 .grid-note3::after  { top: -8px; right: 16px; transform: rotate(10deg); }
+    #s4 .grid-note3 h2 {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(22px,4.5vw,28px); color: #3a2a2a;
+    }
+    #s4 .grid-note3 p {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(13px,2.2vw,15px); color: #7a6070;
+    }
+    .letter-paper {
+      background: url('/assets/image copy 3.png') center/cover;
+      padding: 30px 20px 40px 50px; position: relative;
+      max-width: min(420px, 90vw);
+      box-shadow: 2px 4px 15px rgba(0,0,0,0.08);
+      font-family: 'Caveat', cursive;
+      font-size: clamp(18px,4.5vw,22px); color: #4a3535; line-height: 32px;
+      border-radius: 4px; margin-top: 10px;
+    }
+    .holes {
+      position: absolute; left: 10px; top: 0; height: 100%;
+      display: flex; flex-direction: column;
+      justify-content: space-evenly; padding: 15px 0;
+    }
+    .hole { width: 12px; height: 12px; border-radius: 50%; background: #eee8de; box-shadow: inset 1px 1px 3px rgba(0,0,0,0.1); }
+    .pink-tape {
+      position: absolute; top: -14px; left: -16px;
+      width: 90px; height: 26px; background: rgba(255,200,210,0.9);
+      border-radius: 2px; transform: rotate(-15deg);
+      display: flex; align-items: center; justify-content: space-evenly;
+      font-size: 11px; color: rgba(220,100,120,0.8); letter-spacing: 2px;
+      border-left: 2px dashed rgba(255,255,255,0.5);
+      border-right: 2px dashed rgba(255,255,255,0.5);
+    }
+    .always { color: #ff85a2; font-weight: 700; font-size: 1.1em; }
+    #bun-letter {
+      position: absolute; right: -25px; bottom: -35px; width: 120px;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.12));
+    }
+
+    /* ════════════════════════════════════
+       S5 — FINAL
+    ════════════════════════════════════ */
+    #s5 .ftitle {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(24px,4.5vw,32px); color: #9a8a92; margin-bottom: 6px;
+    }
+    #s5 .fsub {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(14px,2.8vw,18px); color: #b0a0a8;
+      text-align: center; margin-bottom: 26px; max-width: 440px;
+    }
+    #s5 .couple {
+      width: min(320px,68vw); margin-bottom: 22px;
+      animation: floatC 4.2s ease-in-out infinite;
+    }
+    @keyframes floatC {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-9px); }
+    }
+    #s5 .fcard {
+      background: rgba(255,255,255,0.82); border-radius: 18px;
+      padding: 20px 36px; max-width: min(360px,86vw);
+      text-align: center; font-family: 'Dancing Script', cursive;
+      font-size: clamp(16px,3vw,19px); color: #3a2a2a; line-height: 1.7;
+      box-shadow: 2px 4px 18px rgba(0,0,0,0.08);
+    }
+    #s5 .hrow { display: flex; justify-content: center; gap: 8px; margin-top: 10px; color: #e07090; font-size: 22px; }
+
+    /* confetti canvas */
+    #cc { position: fixed; inset: 0; pointer-events: none; z-index: 9990; }
+
+    /* Responsive */
+    @media (max-width:600px) {
+      #sticky { top: 14px; right: 12px; font-size: 14px; padding: 7px 12px; }
+      #bunny0  { right: -20px; width: 82px; }
+      #balloons { width: 88px; left: 8px; }
+    }
+    @media (max-width:400px) {
+      #bunny0 { width: 70px; right: -15px; }
+      #balloons { width: 75px; left: 5px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="hearts-bg"></div>
+<canvas id="cc"></canvas>
+
+<!-- Sticky note -->
+<div id="sticky">For My Cutie :)</div>
+
+<!-- Bottom-left heart balloons -->
+<img id="balloons" src="/assets/image copy 2.png" alt="heart balloons">
+
+<!-- Watermark -->
+<div id="wm">~by Krishan</div>
+
+<!-- ════════════════════════════════════
+     S0 — ENVELOPE LANDING
+════════════════════════════════════ -->
+<div class="sec active" id="s0">
+  <div class="wrap">
+
+    <!-- Envelope: layered HTML + SVG — exact structure matching reference -->
+    <div class="env-outer">
+
+      <!-- Envelope body: the main beige rectangle -->
+      <div class="env-body">
+
+        <!-- Letter paper: child of env-body, peeks ABOVE via bottom:100% -->
+        <div class="env-letter">
+          <div class="lheart">
+            <span>&#10084;</span>
+            <span>&#10084;</span>
+          </div>
+          <h3>Hey, Babe!</h3>
+          <p>I made a little surprise<br>just for you...</p>
+        </div>
+
+        <!-- Inner flap: the open/folded-back V pointing DOWN inside the body -->
+        <div class="env-inner-flap">
+          <svg viewBox="0 0 310 210" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- V-shape from top-left and top-right corners meeting at center-ish -->
+            <path d="M 0 0 L 155 118 L 310 0 Z" fill="#f3d9c7"/>
+          </svg>
+        </div>
+
+        <!-- Left side triangle -->
+        <div class="env-left-flap">
+          <svg viewBox="0 0 310 210" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 0 0 L 155 118 L 0 210 Z" fill="#f6e4cb"/>
+          </svg>
+        </div>
+
+        <!-- Right side triangle -->
+        <div class="env-right-flap">
+          <svg viewBox="0 0 310 210" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 310 0 L 155 118 L 310 210 Z" fill="#f3e0c7"/>
+          </svg>
+        </div>
+
+        <!-- Bottom flap: V pointing UP from the bottom, with soft curve at apex -->
+        <div class="env-bottom-flap">
+          <svg viewBox="0 0 310 210" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 0 210 L 128 118 Q 155 96 182 118 L 310 210 Z" fill="#f5dab6"/>
+          </svg>
+        </div>
+
+        <!-- Heart wax seal at center -->
+        <div class="env-heart">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+               fill="#FC979D" stroke="#E36C6A" stroke-width="0.6"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>
+          </svg>
+        </div>
+
+      </div><!-- .env-body -->
+
+      <!-- Bunny on right side -->
+      <img id="bunny0" src="/assets/image copy.png" alt="Bunny">
+
+    </div><!-- .env-outer -->
+
+  </div>
+  <div class="tap-wrap">
+    <div class="tap-text">TAP HERE TO BEGIN</div>
+    <svg class="tap-arrow" viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg">
+      <path d="M 70 40 C 40 50, 40 20, 60 20 C 80 20, 70 50, 50 45 C 30 40, 20 30, 15 15" fill="none" stroke="#f0b6c6" stroke-width="2.5" stroke-dasharray="4 4" stroke-linecap="round"/>
+      <polyline points="22 12, 13 14, 13 22" fill="none" stroke="#f0b6c6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     S1 — HAPPY GIRLFRIEND DAY
+════════════════════════════════════ -->
+<div class="sec" id="s1">
+  <div class="bal">
+    <svg id="heart-svg" viewBox="0 0 240 280" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- soft pastel pink gradient -->
+        <radialGradient id="hg" cx="35%" cy="30%" r="65%">
+          <stop offset="0%"   stop-color="#ff9ab7"/>
+          <stop offset="100%" stop-color="#fa6c93"/>
+        </radialGradient>
+        <filter id="heartGlow">
+          <feGaussianBlur stdDeviation="4" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <!-- Glow aura -->
+      <ellipse cx="120" cy="108" rx="90" ry="86" fill="rgba(250, 108, 147, 0.15)"/>
+      <!-- Heart -->
+      <path d="M120 210 C52 160 4 128 4 74 C4 35 36 8 74 8 C92 8 107 18 120 30
+               C133 18 148 8 166 8 C204 8 236 35 236 74 C236 128 188 160 120 210Z"
+            fill="url(#hg)" filter="url(#heartGlow)"/>
+      <!-- Shine (curved stroke on top left) -->
+      <path d="M48 68 Q55 25 90 28" stroke="rgba(255,255,255,0.4)" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <!-- Knot (trapezoid) -->
+      <polygon points="112,210 128,210 125,222 115,222" fill="#eb5880"/>
+      <!-- String -->
+      <path d="M120 222 Q117 252 120 270" stroke="#d5a0b0" stroke-width="1.8" fill="none"/>
+      
+      <!-- Text inside heart -->
+      <text x="120" y="90"  font-family="Caveat,cursive" font-size="36" fill="white" text-anchor="middle" font-weight="700">Happy</text>
+      <text x="120" y="130" font-family="Caveat,cursive" font-size="34" fill="white" text-anchor="middle" font-weight="700">Girlfriend</text>
+      <text x="120" y="170" font-family="Caveat,cursive" font-size="36" fill="white" text-anchor="middle" font-weight="700">Day</text>
+    </svg>
+
+    <div class="ribbon">
+      To the most amazing<br>girl who makes my<br>world so much better :)
+    </div>
+    <div class="tap-wrap" id="s1cont">
+      <div class="tap-text">TAP HERE TO CONTINUE</div>
+      <svg class="tap-arrow" viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 70 40 C 40 50, 40 20, 60 20 C 80 20, 70 50, 50 45 C 30 40, 20 30, 15 15" fill="none" stroke="#f0b6c6" stroke-width="2.5" stroke-dasharray="4 4" stroke-linecap="round"/>
+        <polyline points="22 12, 13 14, 13 22" fill="none" stroke="#f0b6c6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     S2 — YOU CHARGE MY HEART (SCRATCH)
+════════════════════════════════════ -->
+<div class="sec" id="s2">
+  <div class="inner">
+    <div class="grid-note" style="position:relative;">You Charge My Heart</div>
+
+    <div class="cards">
+      <!-- Card 1: 0% -->
+      <div class="card-wrap" id="cw1">
+        <svg class="card-bat" viewBox="0 0 440 110" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+          <rect x="3" y="3" width="434" height="104" rx="22" fill="white" stroke="#ffb6cb" stroke-width="3" stroke-dasharray="8 6"/>
+          <text x="90" y="60" font-family="Caveat,cursive" font-size="26" fill="#3a4a5a" text-anchor="middle">Without</text>
+          <text x="350" y="60" font-family="Caveat,cursive" font-size="26" fill="#3a4a5a" text-anchor="middle">you</text>
+          <text x="217" y="96" font-family="'Nunito', sans-serif" font-size="18" fill="#1e293b" text-anchor="middle" font-weight="600">0%</text>
+          <rect x="264" y="44" width="6" height="18" rx="3" fill="#334155"/>
+          <rect x="170" y="30" width="94" height="46" rx="10" fill="white" stroke="#334155" stroke-width="3.5"/>
+          <rect x="175" y="35" width="8" height="36" rx="4" fill="#ff5a5f"/>
+          <ellipse cx="197" cy="56" rx="5" ry="3" fill="#ffc2d1"/>
+          <ellipse cx="237" cy="56" rx="5" ry="3" fill="#ffc2d1"/>
+          <circle cx="207" cy="52" r="2.5" fill="#334155"/>
+          <circle cx="227" cy="52" r="2.5" fill="#334155"/>
+          <path d="M213 58 Q217 54 221 58" stroke="#334155" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <path d="M165 20 L172 26 M182 18 L185 26" stroke="#ff5a5f" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <canvas class="sc" id="cv1"></canvas>
+      </div>
+
+      <!-- Card 2: 50% -->
+      <div class="card-wrap" id="cw2">
+        <svg class="card-bat" viewBox="0 0 440 110" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+          <rect x="3" y="3" width="434" height="104" rx="22" fill="white" stroke="#ffb6cb" stroke-width="3" stroke-dasharray="8 6"/>
+          <text x="90" y="50" font-family="Caveat,cursive" font-size="24" fill="#3a4a5a" text-anchor="middle">When</text>
+          <text x="90" y="74" font-family="Caveat,cursive" font-size="24" fill="#3a4a5a" text-anchor="middle">I see</text>
+          <text x="350" y="66" font-family="Caveat,cursive" font-size="26" fill="#3a4a5a" text-anchor="middle">you</text>
+          <text x="217" y="96" font-family="'Nunito', sans-serif" font-size="18" fill="#1e293b" text-anchor="middle" font-weight="600">50%</text>
+          <rect x="264" y="44" width="6" height="18" rx="3" fill="#334155"/>
+          <rect x="170" y="30" width="94" height="46" rx="10" fill="white" stroke="#334155" stroke-width="3.5"/>
+          <path d="M 180 34 L 214 34 L 214 72 L 180 72 Q 174 72 174 66 L 174 40 Q 174 34 180 34 Z" fill="#ffbc42"/>
+          <ellipse cx="197" cy="56" rx="5" ry="3" fill="#ffc2d1"/>
+          <ellipse cx="237" cy="56" rx="5" ry="3" fill="#ffc2d1"/>
+          <circle cx="207" cy="52" r="2.5" fill="#334155"/>
+          <circle cx="227" cy="52" r="2.5" fill="#334155"/>
+          <path d="M213 56 Q217 60 221 56" stroke="#334155" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <path d="M182 23 L186 16 M195 21 L197 14 M172 28 L166 22" stroke="#ffbc42" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <canvas class="sc" id="cv2"></canvas>
+      </div>
+
+      <!-- Card 3: 100% -->
+      <div class="card-wrap" id="cw3">
+        <svg class="card-bat" viewBox="0 0 440 110" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+          <rect x="3" y="3" width="434" height="104" rx="22" fill="white" stroke="#ffb6cb" stroke-width="3" stroke-dasharray="8 6"/>
+          <text x="90" y="50" font-family="Caveat,cursive" font-size="24" fill="#3a4a5a" text-anchor="middle">When</text>
+          <text x="90" y="74" font-family="Caveat,cursive" font-size="24" fill="#3a4a5a" text-anchor="middle">I'm with</text>
+          <text x="350" y="66" font-family="Caveat,cursive" font-size="26" fill="#3a4a5a" text-anchor="middle">you</text>
+          <text x="217" y="96" font-family="'Nunito', sans-serif" font-size="18" fill="#1e293b" text-anchor="middle" font-weight="600">100%</text>
+          <rect x="264" y="44" width="6" height="18" rx="3" fill="#334155"/>
+          <rect x="170" y="30" width="94" height="46" rx="10" fill="white" stroke="#334155" stroke-width="3.5"/>
+          <rect x="174" y="34" width="86" height="38" rx="6" fill="#75d975"/>
+          <ellipse cx="197" cy="56" rx="5" ry="3" fill="#ff99b3"/>
+          <ellipse cx="237" cy="56" rx="5" ry="3" fill="#ff99b3"/>
+          <circle cx="207" cy="52" r="2.5" fill="#334155"/>
+          <circle cx="227" cy="52" r="2.5" fill="#334155"/>
+          <path d="M212 55 Q217 62 222 55 Z" fill="#334155"/>
+          <path d="M174 24 L168 18 M190 20 L188 12 M240 22 L248 16 M224 20 L226 12" stroke="#75d975" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <canvas class="sc" id="cv3"></canvas>
+      </div>
+    </div>
+
+    <div class="tap-wrap" id="s2cont">
+      <div class="tap-text">TAP HERE TO CONTINUE</div>
+      <svg class="tap-arrow" viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 70 40 C 40 50, 40 20, 60 20 C 80 20, 70 50, 50 45 C 30 40, 20 30, 15 15" fill="none" stroke="#f0b6c6" stroke-width="2.5" stroke-dasharray="4 4" stroke-linecap="round"/>
+        <polyline points="22 12, 13 14, 13 22" fill="none" stroke="#f0b6c6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     S3 — MEMORY JAR
+════════════════════════════════════ -->
+<div class="sec" id="s3">
+  <div class="grid-note2">
+    <h2>Memory Jar</h2>
+    <p>Tap the jar to pull out a memory</p>
+  </div>
+
+  <div id="jar-area">
+    <!-- Polaroid flyout -->
+    <div id="polaroid">
+      <div class="pol-bg"></div>
+      <div class="pol-grid"></div>
+      <div class="pol-tape tape-1"></div>
+      <div class="pol-tape tape-2"></div>
+      <div class="pol-outer">
+        <img id="pol-img" src="/assets/pol1.png" alt="Memory">
+        <div class="pol-heart">♥</div>
+      </div>
+    </div>
+
+    <!-- Beautiful SVG Glass Jar -->
+    <svg id="jar-svg" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
+      <!-- Inner polaroid (in the jar) -->
+      <g transform="translate(70, 145) rotate(-3) scale(0.25)">
+        <rect x="2" y="2" width="220" height="260" fill="rgba(0,0,0,0.1)" rx="4"/>
+        <rect width="220" height="260" fill="white" rx="4" opacity="0.95"/>
+        <image id="jar-inner-img" href="/assets/pol1.png" x="12" y="12" width="196" height="196" preserveAspectRatio="xMidYMid slice"/>
+        <text x="190" y="240" font-size="30" font-family="sans-serif" fill="#ff99b3">♥</text>
+      </g>
+
+      <!-- Glass Body -->
+      <path d="M60 40 L64 70 
+               Q20 70, 15 110 L15 190
+               Q15 235, 100 235
+               Q185 235, 185 190 L185 110
+               Q180 70, 136 70 L140 40 Z" 
+            fill="rgba(252,246,246,0.35)" stroke="#fff" stroke-width="6"/>
+      <path d="M60 40 L64 70 
+               Q20 70, 15 110 L15 190
+               Q15 235, 100 235
+               Q185 235, 185 190 L185 110
+               Q180 70, 136 70 L140 40 Z" 
+            fill="none" stroke="#ddd" stroke-width="1.5"/>
+
+      <!-- Left Shine -->
+      <path d="M30 110 Q30 150, 34 190" stroke="white" stroke-width="8" stroke-linecap="round" fill="none" opacity="0.9"/>
+      <!-- Right Shine -->
+      <path d="M173 110 L174 170" stroke="white" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.6"/>
+
+      <!-- Top Lid/Rim -->
+      <path d="M55 25 Q100 20, 145 25 L143 42 Q100 48, 57 42 Z" fill="rgba(252,246,246,0.95)" stroke="#fff" stroke-width="4"/>
+      <path d="M55 25 Q100 20, 145 25 L143 42 Q100 48, 57 42 Z" fill="none" stroke="#ddd" stroke-width="1.5"/>
+      <ellipse cx="100" cy="25" rx="45" ry="6" fill="#fff" stroke="#ddd" stroke-width="1.5"/>
+
+      <!-- Pink string around neck -->
+      <path d="M62 65 Q100 82 138 65" fill="none" stroke="#ff9ab7" stroke-width="5" stroke-linecap="round"/>
+      <!-- String heart -->
+      <path d="M100 70 C85 55, 75 80, 100 95 C125 80, 115 55, 100 70 Z" fill="#ff9ab7"/>
+    </svg>
+  </div>
+
+  <button id="olb">OPEN THE LETTER</button>
+</div>
+
+<!-- ════════════════════════════════════
+     S4 — LETTER
+════════════════════════════════════ -->
+<div class="sec" id="s4">
+  <div class="inner2">
+    <div class="grid-note3">
+      <h2>A Note For You</h2>
+      <p>Something I want you to always remember</p>
+    </div>
+
+    <div class="letter-paper">
+      <div class="pink-tape">♥ ♥ ♥</div>
+      <div class="holes">
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div>
+      </div>
+      <p>You're not just my girlfriend, you're my best friend, my safe place, my happiness and my everything.</p>
+      <br>
+      <p>Thank you for being you.</p>
+      <br>
+      <p>I love you more than words can ever say.</p>
+      <br>
+      <p class="always">Always &amp; Forever :)</p>
+      <img id="bun-letter" src="/assets/image copy 4.png" alt="Bunny with heart">
+    </div>
+
+    <div class="tap-wrap" id="one-last">
+      <div class="tap-text">ONE LAST THING</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     S5 — FINAL
+════════════════════════════════════ -->
+<div class="sec" id="s5">
+  <p class="ftitle">To my one and only</p>
+  <p class="fsub">Thank you for being the most beautiful part of my life.</p>
+  <img class="couple" src="/assets/image.png" alt="Us together">
+  <div class="fcard">
+    <p>Here's to many more beautiful memories together</p>
+    <div class="hrow">♥ ♥ ♥</div>
+  </div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  let cur = 0;
+
+  function goTo(n) {
+    if (n === cur) return;
+    $('s' + cur).classList.remove('active');
+    $('s' + n).classList.add('active');
+    cur = n;
+    if (n === 5) launchConfetti();
+  }
+
+  /* Floating hearts background */
+  (function () {
+    const bg = $('hearts-bg');
+    const pts = [
+      [7,12],[16,52],[28,26],[43,70],[58,8],[70,46],[80,78],[90,22],
+      [14,86],[48,33],[68,63],[84,13],[94,72],[23,50],[36,40],[62,88],
+      [55,20],[76,95],[10,68],[88,44],[32,15],[72,30]
+    ];
+    pts.forEach(([l, t], i) => {
+      const d = document.createElement('div');
+      d.className = 'fh'; d.textContent = '♥';
+      d.style.left = l + '%'; d.style.top = t + '%';
+      d.style.setProperty('--d', (7 + Math.random() * 5) + 's');
+      d.style.setProperty('--dl', (i * 0.45) + 's');
+      d.style.fontSize = (Math.random() * 8 + 8) + 'px';
+      bg.appendChild(d);
+    });
+  })();
+
+  /* S0 — tap anywhere */
+  $('s0').addEventListener('click', () => goTo(1));
+  /* S1 — tap anywhere */
+  $('s1').addEventListener('click', () => goTo(2));
+
+  /* Scratch cards */
+  (function () {
+    ['cv1','cv2','cv3'].forEach((id, idx) => {
+      const cv    = $(id);
+      const outer = $('cw' + (idx + 1));
+
+      function init() {
+        const rect = outer.getBoundingClientRect();
+        cv.width  = rect.width  || 440;
+        cv.height = rect.height || 94;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#f5b8cc';
+        ctx.beginPath();
+        roundRect(ctx, 0, 0, cv.width, cv.height, 22);
+        ctx.fill();
+        for (let x = 10; x < cv.width; x += 14) {
+          for (let y = 10; y < cv.height; y += 14) {
+            ctx.beginPath();
+            ctx.arc(x, y, 2, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,255,255,0.28)';
+            ctx.fill();
+          }
+        }
+        ctx.font = 'italic 700 20px "Dancing Script", cursive';
+        ctx.fillStyle = 'rgba(58,28,40,0.78)';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Scratch Me ✨', cv.width / 2, cv.height / 2);
+        ctx.globalCompositeOperation = 'destination-out';
+      }
+
+      init();
+      window.addEventListener('resize', init);
+
+      let dn = false;
+      function scratchAt(e) {
+        if (!dn) return;
+        const r  = cv.getBoundingClientRect();
+        const sx = cv.width  / r.width;
+        const sy = cv.height / r.height;
+        const cx = ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) * sx;
+        const cy = ((e.touches ? e.touches[0].clientY : e.clientY) - r.top)  * sy;
+        const ctx = cv.getContext('2d');
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      cv.addEventListener('mousedown',  () => dn = true);
+      window.addEventListener('mouseup',() => dn = false);
+      cv.addEventListener('mousemove',  scratchAt);
+      cv.addEventListener('touchstart', e => { dn = true; e.preventDefault(); }, { passive: false });
+      cv.addEventListener('touchend',   () => dn = false);
+      cv.addEventListener('touchmove',  e => { scratchAt(e); e.preventDefault(); }, { passive: false });
+    });
+  })();
+
+  $('s2cont').addEventListener('click', e => { e.stopPropagation(); goTo(3); });
+
+  /* Memory jar */
+  const polaroids = ['/assets/pol1.png', '/assets/pol2.png', '/assets/pol3.png'];
+  let jarTaps = 0;
+  const polDiv = $('polaroid');
+  const polImg = $('pol-img');
+  const jarSvg = $('jar-svg');
+  const innerImg = $('jar-inner-img');
+
+  $('jar-area').addEventListener('click', () => {
+    if (jarTaps >= polaroids.length) {
+      $('olb').style.display = 'block';
+      return;
+    }
+    polImg.src = polaroids[jarTaps];
+    if (polaroids[jarTaps+1]) {
+      innerImg.setAttribute('href', polaroids[jarTaps+1]);
+    } else {
+      innerImg.style.display = 'none';
+    }
+    polDiv.classList.remove('show');
+    void polDiv.offsetWidth;
+    polDiv.classList.add('show');
+    jarSvg.classList.remove('wiggle');
+    void jarSvg.offsetWidth;
+    jarSvg.classList.add('wiggle');
+    jarSvg.addEventListener('animationend', () => jarSvg.classList.remove('wiggle'), { once: true });
+    jarTaps++;
+    if (jarTaps >= polaroids.length) {
+      setTimeout(() => $('olb').style.display = 'block', 700);
+    }
+  });
+
+  $('olb').addEventListener('click', e => { e.stopPropagation(); goTo(4); });
+  $('one-last').addEventListener('click', e => { e.stopPropagation(); goTo(5); });
+
+  /* Confetti */
+  function launchConfetti() {
+    const cv  = $('cc');
+    const ctx = cv.getContext('2d');
+    cv.width  = window.innerWidth;
+    cv.height = window.innerHeight;
+    const cols = ['#f5b0c8','#fce8f0','#e0186c','#fff','#f8c8d8','#d888a8','#ffd6e8','#ffb6d0'];
+    const pieces = Array.from({ length: 130 }, () => ({
+      x: Math.random() * cv.width, y: -Math.random() * cv.height,
+      w: Math.random() * 12 + 5,  h: Math.random() * 6  + 3,
+      c: cols[Math.floor(Math.random() * cols.length)],
+      vx: (Math.random() - 0.5) * 3,
+      vy: Math.random() * 3 + 1.8,
+      rot: Math.random() * 360,
+      rs: (Math.random() - 0.5) * 5
+    }));
+    let run = true;
+    setTimeout(() => run = false, 6000);
+    (function draw() {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      pieces.forEach(p => {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot * Math.PI / 180);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+        p.x += p.vx; p.y += p.vy; p.rot += p.rs;
+        if (p.y > cv.height) { p.y = -20; p.x = Math.random() * cv.width; }
+      });
+      if (run) requestAnimationFrame(draw);
+      else ctx.clearRect(0, 0, cv.width, cv.height);
+    })();
+  }
+
+  /* roundRect polyfill */
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.arcTo(x + w, y, x + w, y + r, r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+    ctx.lineTo(x + r, y + h);
+    ctx.arcTo(x, y + h, x, y + h - r, r);
+    ctx.lineTo(x, y + r);
+    ctx.arcTo(x, y, x + r, y, r);
+    ctx.closePath();
+    return ctx;
+  }
+  if (!CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h,r){ return roundRect(this,x,y,w,h,r); };
+  }
+</script>
+</body>
+</html>

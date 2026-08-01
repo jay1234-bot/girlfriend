@@ -1,0 +1,13 @@
+{
+  "name": "girlfriend-day-app",
+  "version": "1.0.0",
+  "description": "A cute surprise website for my cutie",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
